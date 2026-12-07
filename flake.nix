@@ -65,6 +65,16 @@
           };
         in
         {
+          # nixpkgs now marks vim plugins without a known license as unfree, and
+          # copilot.lua pulls in the unfree copilot-language-server.
+          _module.args.pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate =
+              pkg:
+              nixpkgs.lib.hasPrefix "vimplugin-" (pkg.name or "")
+              || nixpkgs.lib.getName pkg == "copilot-language-server";
+          };
+
           checks = {
             full = nixvimLib.check.mkTestDerivationFromNixvimModule nvimFullModule;
             small = nixvimLib.check.mkTestDerivationFromNixvimModule nvimSmallModule;
@@ -73,12 +83,12 @@
               src = ./.;
               hooks = {
                 statix.enable = true;
-                nixfmt-rfc-style.enable = true;
+                nixfmt.enable = true;
               };
             };
           };
 
-          formatter = pkgs.nixfmt-rfc-style;
+          formatter = pkgs.nixfmt;
 
           packages = {
             inherit
